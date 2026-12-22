@@ -1,0 +1,30 @@
+# FlashScope · 闪存体检
+
+在 Android 掌机上离线查看 UFS 和 eMMC 的寿命估算及备用块状态。应用无需联网、Root 或 USB 调试，不做写入压测。
+
+[下载最新版 APK](https://github.com/retro-citizen/FlashScope/releases/latest) · Android 8.0 及以上
+
+## 使用
+
+打开应用即可检测。部分固件限制普通应用读取健康信息，缺失的指标会显示为「未读到」。如果已有 flash_probe v4 报告，直接点「导入报告」。
+
+### 可选的 Root 脚本方案
+
+仅适用于提供可信 Root 脚本执行功能的掌机。应用本身不申请 Root。
+
+1. 先备份 Download 中的旧报告并移走同名旧脚本。在「Root 脚本」中点「导出两个脚本」。Android 8 和 9 需要手动选择两次保存位置。
+2. 确认内置存储 Download 中有刚导出的 `flash_probe.sh` 和 `run_flash_probe.sh`，且文件名没有额外编号。只运行可信且未被改动的脚本。
+3. 用掌机自带的 Root 脚本功能执行 `run_flash_probe.sh`。它会调用主脚本，覆盖 Download 中的 `flash_probe_report.txt`。
+4. 回到应用点「导入报告」，在内置存储的 Download 中选择该文件。核对机型和生成时间，点「返回本机」可恢复实时检测。
+
+应用读取完整的 v4 文本报告（上限 512 KB），按健康字段完整度选择单个控制器。报告可能包含设备型号、固件、内存和系统路径，请在分享前检查内容。
+
+## 读数
+
+寿命 A、B 分别按 10% 一档显示已消耗的额定寿命。例如 0x01 表示已消耗 0–10%。备用块指标单独显示。读数无法证明芯片是否全新，也不能预测故障时间。
+
+## 构建
+
+在 PowerShell 中运行 `./build.ps1 -Tools <工具目录>`。工具目录需包含 JDK 17（jdk17*）、Android SDK Platform 34（android-34）和 Build Tools 34（android-14）。脚本生成本地测试签名，不能覆盖安装正式版。
+
+仓库不包含实机报告。解析器测试需要自行准备对应的七份 v4 样例。
