@@ -1,0 +1,13 @@
+build/
+*.apk
+*.idsig
+*.jks
+*.p12
+*.keystore
+*.txt
+*.png
+*.rar
+*.zip
+.env
+.idea/
+.vscode/
