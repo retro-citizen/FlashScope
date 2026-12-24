@@ -16,6 +16,32 @@ public class Main extends Activity {
     final int mint=0xff67e1bf, muted=0xffa6b9c4, white=0xfff3f8ff, amber=0xffffc584;
     LinearLayout root;
     String report;
+    private static final String LANGUAGE="language";
+    private static final String[] LANGS={"","zh","en"};
+
+    @Override protected void attachBaseContext(Context base){
+        String code=base.getSharedPreferences("settings",MODE_PRIVATE).getString(LANGUAGE,"");
+        if(!code.isEmpty()){
+            android.content.res.Configuration config=new android.content.res.Configuration();
+            config.setLocale(Locale.forLanguageTag(code));
+            base=base.createConfigurationContext(config);
+        }
+        super.attachBaseContext(base);
+    }
+
+    private void chooseLanguage(){
+        SharedPreferences prefs=getSharedPreferences("settings",MODE_PRIVATE);
+        int checked=Arrays.asList(LANGS).indexOf(prefs.getString(LANGUAGE,""));
+        String[] labels={getString(R.string.automatic),getString(R.string.chinese),"English"};
+        new AlertDialog.Builder(this).setTitle(R.string.language)
+            .setSingleChoiceItems(labels,checked,(dialog,index)->{
+                dialog.dismiss();
+                if(index==checked)return;
+                prefs.edit().putString(LANGUAGE,LANGS[index]).apply();
+                recreate();
+            }).show();
+    }
+
     int dp(int n){return Math.round(n*getResources().getDisplayMetrics().density);}
     GradientDrawable box(int c){
         GradientDrawable g=new GradientDrawable(); g.setColor(c); g.setCornerRadius(dp(14)); return g;
@@ -47,7 +73,7 @@ public class Main extends Activity {
     static class Probe {
         V4 imported;
         boolean denied;
-        String type="内置存储", info="", source="";
+        String type="", date="", info="", source="";
         int a=-1,b=-1,e=-1;
         String read(String path){
             try(BufferedReader r=new BufferedReader(new FileReader(path))){
@@ -77,8 +103,7 @@ public class Main extends Activity {
                 String v=read(p+"device_descriptor/specification_version");
                 if(v.matches("0x0[1-9][0-9]0"))type+=" "+v.charAt(3)+"."+v.charAt(4);
                 info=(read("/sys/block/sda/device/vendor")+"  "+read("/sys/block/sda/device/model")).trim();
-                String date=read(p+"device_descriptor/manufacturing_date");
-                if(!date.isEmpty())info+="   ·   日期码 "+date;
+                date=read(p+"device_descriptor/manufacturing_date");
                 return;
             }
             String m="/sys/block/mmcblk0/device/";
@@ -99,13 +124,13 @@ public class Main extends Activity {
     void message(String s){
         runOnUiThread(()->{
             if(!isDestroyed()&&!isFinishing())new AlertDialog.Builder(this).setMessage(s)
-                .setPositiveButton("知道了",null).show();
+                .setPositiveButton(getString(R.string.ok),null).show();
         });
     }
     void guide(){
-        new AlertDialog.Builder(this).setTitle("方案二  /  掌机独立运行")
-            .setMessage("1   导出两个 .sh 文件到内置存储的 Download。请先移走同名旧脚本，备份旧报告。\n\n2   用掌机自带的 Root 脚本功能运行 run_flash_probe.sh。请只运行自己刚导出的脚本。\n\n3   等待执行完成，回到本应用点「导入报告」，选择 Download/flash_probe_report.txt。\n\n应用不申请 Root。脚本会覆盖同名报告。")
-            .setNegativeButton("关闭",null).setPositiveButton("导出两个脚本",(d,w)->{
+        new AlertDialog.Builder(this).setTitle(getString(R.string.guide_title))
+            .setMessage(getString(R.string.guide))
+            .setNegativeButton(getString(R.string.close),null).setPositiveButton(getString(R.string.export),(d,w)->{
                 if(Build.VERSION.SDK_INT>=29)new Thread(this::export).start();
                 else choose(0);
             }).show();
@@ -121,7 +146,7 @@ public class Main extends Activity {
             while((n=in.read(b))!=-1)out.write(b,0,n);
         }
     }
-    static final String DONE="请确认 Download 下两个脚本名称无后缀编号，再用掌机的 Root 脚本功能运行 run_flash_probe.sh。完成后导入 flash_probe_report.txt。";
+    String done(){return getString(R.string.done);}
     synchronized void export(){
         ContentResolver cr=getContentResolver();
         List<Uri> created=new ArrayList<>();
@@ -140,10 +165,10 @@ public class Main extends Activity {
             }
             ContentValues ready=new ContentValues(); ready.put("is_pending",0);
             for(Uri u:created)if(cr.update(u,ready,null,null)!=1)throw new IOException();
-            message("已导出。"+DONE);
+            message(getString(R.string.exported)+" "+done());
         }catch(Exception ex){
             for(Uri u:created)try{cr.delete(u,null,null);}catch(RuntimeException ignored){}
-            message("未能导出。请检查下载目录是否已有同名脚本、空间是否充足，再重试。");
+            message(getString(R.string.export_error));
         }
     }
     void load(Uri uri){
@@ -155,7 +180,7 @@ public class Main extends Activity {
                 runOnUiThread(()->{last=uri;render(p);});
             }catch(Exception ex){
                 runOnUiThread(()->{if(root.getChildCount()==0)scan();});
-                message("读取失败。请选择完整的 flash_probe v4 文本报告（最大 512 KB）。");
+                message(getString(R.string.import_error));
             }
         }).start();
     }
@@ -168,21 +193,21 @@ public class Main extends Activity {
         else if(code==20||code==21)new Thread(()->{
             try{
                 write(uri,scripts[code-20]);
-                if(code==20)runOnUiThread(()->choose(1));else message(DONE);
-            }catch(Exception ex){message("保存失败，请检查 Download 目录。");}
+                if(code==20)runOnUiThread(()->choose(1));else message(done());
+            }catch(Exception ex){message(getString(R.string.save_error));}
         }).start();
     }
     void scan(){
         last=null;
-        root.removeAllViews(); label(root,"正在读取闪存信息…",18,mint);
+        root.removeAllViews(); label(root,getString(R.string.scanning),18,mint);
         new Thread(()->{Probe p=new Probe(); p.scan(); runOnUiThread(()->render(p));}).start();
     }
     String describe(int v,boolean eol){
-        if(v<0)return "未读到";
-        if(eol&&v>=1&&v<=3)return new String[]{"","正常","预警","紧急"}[v];
-        if(!eol&&v==11)return "超出额定寿命";
-        if(!eol&&v>=1&&v<=10)return "已消耗 "+(v*10-10)+"–"+v*10+"%";
-        return "未知";
+        if(v<0)return getString(R.string.missing);
+        if(eol&&v>=1&&v<=3)return new String[]{"",getString(R.string.normal),getString(R.string.warning),getString(R.string.urgent)}[v];
+        if(!eol&&v==11)return getString(R.string.exceeded);
+        if(!eol&&v>=1&&v<=10)return getString(R.string.wear,v*10-10,v*10);
+        return getString(R.string.unknown);
     }
     void metric(LinearLayout cards,String name,int v,boolean eol){
         LinearLayout c=new LinearLayout(this); c.setOrientation(LinearLayout.VERTICAL);
@@ -195,36 +220,42 @@ public class Main extends Activity {
     }
     void render(Probe p){
         root.removeAllViews();
-        LinearLayout head=row(); stretch(label(head,"FLASH SCOPE    /    闪存体检",15,mint));
+        LinearLayout head=row(); stretch(label(head,getString(R.string.brand),15,mint));
         V4 x=p.imported;
-        action(head,x==null?"重新检测":"返回本机",v->scan());
-        String device=(x==null?Build.MODEL:"报告  /  "+x.model)+"   ·   "+p.type;
+        action(head,getString(R.string.language),v->chooseLanguage());
+        head.addView(new Space(this),dp(8),1);
+        action(head,x==null?getString(R.string.scan):getString(R.string.back),v->scan());
+        String model=x==null?Build.MODEL:(x.model.isEmpty()?getString(R.string.unknown_model):x.model);
+        String device=V4.join(x==null?model:getString(R.string.report_title,model),
+                p.type.isEmpty()?getString(R.string.storage):p.type);
         label(root,device,23,white);
-        String info="Android "+Build.VERSION.RELEASE+"   ·   本机直读"+(p.info.isEmpty()?"":"   ·   "+p.info);
-        if(x!=null)info=V4.join("Android "+x.android,x.soc,x.ram,x.info);
+        String date=x==null?p.date:x.date;
+        String info=V4.join("Android "+Build.VERSION.RELEASE,getString(R.string.direct),p.info);
+        if(x!=null)info=V4.join("Android "+x.android,x.soc,x.ram.isEmpty()?"":getString(R.string.memory,x.ram),x.info);
+        if(!date.isEmpty())info=V4.join(info,getString(R.string.date_code,date));
         label(root,info,13,muted);
         report=device+"\n"+info;
         if(x!=null){
-            String origin=V4.join("导入文件 v4",x.time,Build.MODEL.equals(x.model)?"":"与本机型号不同");
+            String origin=V4.join(getString(R.string.imported),x.time,x.model.isEmpty()||Build.MODEL.equals(x.model)?"":getString(R.string.different));
             label(root,origin,13,amber); report+="\n"+origin;
         }
         LinearLayout cards=row(); cards.setPadding(0,dp(12),0,dp(10));
-        metric(cards,"寿命 A",p.a,false); metric(cards,"寿命 B",p.b,false); metric(cards,"备用块",p.e,true);
+        metric(cards,getString(R.string.life_a),p.a,false); metric(cards,getString(R.string.life_b),p.b,false); metric(cards,getString(R.string.reserve),p.e,true);
         boolean missing=p.a<0||p.b<0||p.e<0;
-        String note=missing?(x!=null?"报告缺少部分指标，无法判断完整健康状态。":(p.denied?"系统限制读取，可尝试下方 Root 脚本。":"指标不完整，可尝试下方 Root 脚本。")):
-            "寿命按每 10% 一档显示。读数无法证明颗粒全新，也无法预测故障日期。";
+        String note=missing?(x!=null?getString(R.string.incomplete):(p.denied?getString(R.string.denied):getString(R.string.partial))):
+            getString(R.string.note);
         label(root,note,14,missing?amber:muted);
         report+="\n"+note+"\n"+p.source;
         LinearLayout tools=row(); tools.setPadding(0,dp(8),0,0);
-        action(tools,"Root 脚本",v->guide());
+        action(tools,getString(R.string.scripts),v->guide());
         stretch(label(tools,"",12,muted));
-        action(tools,"导入报告",v->startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT)
+        action(tools,getString(R.string.import_report),v->startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT)
             .addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"),10));
         LinearLayout foot=row(); foot.setPadding(0,dp(10),0,0);
-        stretch(label(foot,p.source.isEmpty()?"离线检测  ·  只读":p.source,11,muted));
-        action(foot,"复制报告",v->{
-            getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("闪存体检",report));
-            if(Build.VERSION.SDK_INT<33)Toast.makeText(this,"已复制",Toast.LENGTH_SHORT).show();
+        stretch(label(foot,p.source.isEmpty()?getString(R.string.offline):p.source,11,muted));
+        action(foot,getString(R.string.copy),v->{
+            getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText(getString(R.string.app_name),report));
+            if(Build.VERSION.SDK_INT<33)Toast.makeText(this,getString(R.string.copied),Toast.LENGTH_SHORT).show();
         });
     }
 }

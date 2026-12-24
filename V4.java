@@ -4,7 +4,7 @@ import java.util.*;
 import java.io.*;
 
 final class V4 {
-    String model="未知机型", android="?", time="", soc="", ram="", type="", info="", source="";
+    String date="", model="", android="?", time="", soc="", ram="", type="", info="", source="";
     int a=-1,b=-1,e=-1;
     static int hex(String s){
         return s.matches("(?i)(0x)?[0-9a-f]{1,2}") ? Integer.parseInt(s.replaceFirst("(?i)^0x",""),16):-1;
@@ -47,7 +47,7 @@ final class V4 {
                 continue;
             }
             if(memory && line.matches("MemTotal:\\s+[0-9]{1,12} kB"))
-                r.ram=String.format(Locale.ROOT,"可见内存 %.1f GiB",Long.parseLong(line.split("\\s+")[1])/1048576.0);
+                r.ram=String.format(Locale.ROOT,"%.1f GiB",Long.parseLong(line.split("\\s+")[1])/1048576.0);
             int i=line.indexOf(" = ");
             if(i<1||line.length()>512)continue;
             String key=line.substring(0,i),value=line.substring(i+3).trim();
@@ -73,8 +73,8 @@ final class V4 {
             r.a=a;r.b=b;r.e=e;r.source=get(m,"path");r.type=m.get("_type");
             String version=get(m,"specification_version");
             if(!mmc&&version.matches("0x0[1-9][0-9]0"))r.type+=" "+version.charAt(3)+"."+version.charAt(4);
-            String date=get(m,mmc?"date":"manufacturing_date");
-            r.info=join(get(m,mmc?"manfid":"manufacturer_name"),name,date.isEmpty()?"":"日期码 "+date);
+            r.date=get(m,mmc?"date":"manufacturing_date");
+            r.info=join(get(m,mmc?"manfid":"manufacturer_name"),name);
         }
         if(best<0)throw new IOException("报告未识别到 UFS 或内置 eMMC");
         return r;

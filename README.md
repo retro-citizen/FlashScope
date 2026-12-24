@@ -1,5 +1,17 @@
 # FlashScope · 闪存体检
 
+## Language / 语言
+
+FlashScope 1.2 follows your system language by default. Chinese locales use Simplified Chinese. All other locales use English. Tap **Language** or **语言 / EN** to choose **System default**, **简体中文**, or **English**. The app remembers your choice and keeps the current report open when you switch.
+
+默认跟随系统。中文系统使用简体中文，其他系统使用英文。点顶部的「语言 / EN」或「Language」即可切换，应用会记住选择。
+
+## Quick start
+
+Install the APK from [Releases](https://github.com/retro-citizen/FlashScope/releases/latest). The app reads storage health locally without root or USB debugging. Lifetime A and B are separate wear estimates in 10% intervals. Do not add them together. Missing readings do not indicate good health.
+
+If your handheld has a trusted root script runner, back up existing reports, export both scripts to Download, run only the freshly exported `run_flash_probe.sh` and use **Import report** to open `flash_probe_report.txt`. The script overwrites any previous report with the same name.
+
 在 Android 掌机上离线查看 UFS 和 eMMC 的寿命估算及备用块状态。应用无需联网、Root 或 USB 调试，不做写入压测。
 
 [下载最新版 APK](https://github.com/retro-citizen/FlashScope/releases/latest) · Android 8.0 及以上

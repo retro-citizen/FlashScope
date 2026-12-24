@@ -10,8 +10,8 @@ function Invoke-BuildStep($exe) {
 }
 New-Item -Type Directory -Force build,build\classes | Out-Null
 Invoke-BuildStep aapt2.exe compile --dir res -o build\res.zip
-Invoke-BuildStep aapt2.exe link -I $jar -A assets --manifest AndroidManifest.xml -o build\app.apk build\res.zip
-Invoke-BuildStep javac.exe -encoding UTF-8 --release 8 -classpath $jar -d build\classes Main.java V4.java
+Invoke-BuildStep aapt2.exe link --java build -I $jar -A assets --manifest AndroidManifest.xml -o build\app.apk build\res.zip
+Invoke-BuildStep javac.exe -encoding UTF-8 --release 8 -classpath $jar -d build\classes Main.java V4.java build\local\flashscope\R.java
 Invoke-BuildStep jar.exe cf build\app.jar -C build\classes .
 Invoke-BuildStep d8.bat --lib $jar --min-api 26 --output build build\app.jar
 Invoke-BuildStep jar.exe uf build\app.apk -C build classes.dex
