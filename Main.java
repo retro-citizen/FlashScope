@@ -60,7 +60,7 @@ public class Main extends Activity {
         t.setOnFocusChangeListener((v,b)->v.setBackground(box(b?0xff37566a:0xff203a40)));
         t.setOnClickListener(click);
         t.setGravity(Gravity.CENTER);
-        t.setMinHeight(dp(40));
+        t.setMinHeight(dp(46));
         stretch(t);
     }
     void stretch(View t){t.setLayoutParams(new LinearLayout.LayoutParams(0,-2,1));}
@@ -159,6 +159,7 @@ public class Main extends Activity {
         deliver();
     }
     @Override protected void onPause(){
+        timer.removeCallbacks(tick);
         Live.visible=null;
         super.onPause();
     }
@@ -193,22 +194,29 @@ public class Main extends Activity {
             new Thread(()->export(s)).start();
         });
     }
+    final Runnable tick=this::deliver;
     void deliver(){
+        timer.removeCallbacks(tick);
         Live.Session s=Live.current;
         if(s==null)return;
-        if(s.result==null&&SystemClock.elapsedRealtime()<s.until){
-            if(waiting!=null){
+        long remaining=s.until-SystemClock.elapsedRealtime();
+        if(s.result==null&&remaining>0){
+            long seconds=(remaining+999)/1000;
+            String title=getString(R.string.wait_title,
+                String.format(Locale.ROOT,"%02d:%02d",seconds/60,seconds%60));
+            if(waiting==null){
+                waiting=new AlertDialog.Builder(this).setTitle(title)
+                    .setMessage(s.created.isEmpty()?getString(R.string.scanning):getString(R.string.wait_body,s.runner))
+                    .setNegativeButton(R.string.cancel,(d,w)->cancel(s))
+                    .setOnCancelListener(d->cancel(s)).show();
+            }else{
+                waiting.setTitle(title);
                 if(!s.created.isEmpty())waiting.setMessage(getString(R.string.wait_body,s.runner));
-                return;
             }
-            waiting=new AlertDialog.Builder(this).setTitle(R.string.wait_title)
-                .setMessage(s.created.isEmpty()?getString(R.string.scanning):getString(R.string.wait_body,s.runner))
-                .setNegativeButton(R.string.cancel,(d,w)->cancel(s))
-                .setOnCancelListener(d->cancel(s)).show();
-            timer.postAtTime(()->{if(Live.current==s)deliver();},
-                SystemClock.uptimeMillis()+Math.max(1,s.until-SystemClock.elapsedRealtime()));
+            timer.postDelayed(tick,(remaining-1)%1000+1);
             return;
         }
+        if(Live.visible!=this)return;
         cancel(s);
         if(s.result==null){message(getString(R.string.timeout));return;}
         ++request;
@@ -221,6 +229,7 @@ public class Main extends Activity {
     }
     void cancel(Live.Session s){
         if(Live.current!=s)return;
+        timer.removeCallbacks(tick);
         Live.current=null;
         if(waiting!=null){waiting.dismiss();waiting=null;}
         new Thread(()->{
@@ -449,12 +458,36 @@ public class Main extends Activity {
         LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,-2,1); lp.setMarginEnd(dp(5)); cards.addView(c,lp);
         String raw=v<0?"—":String.format(Locale.ROOT,"0x%02X",v);
         String value=describe(v,eol);
-        label(c,name,13,muted); label(c,value,16,v>=1&&v<=(eol?1:7)?mint:amber); label(c,raw,13,muted);
+        label(c,name,13,muted); label(c,value,18,v>=1&&v<=(eol?1:7)?mint:amber); label(c,raw,13,muted);
         report+="\n"+name+"  "+value+"  "+raw;
     }
     void gap(LinearLayout r){r.addView(new Space(this),dp(6),1);}
     String clean(String s){
         return s.replaceAll("[\\p{C}\\p{Zl}\\p{Zp}]"," ").trim();
+    }
+    void more(Probe p){
+        List<Integer> items=new ArrayList<>(Arrays.asList(R.string.help,R.string.language,R.string.challenge));
+        if((p.mode==DIRECT||p.mode==SCRIPT)&&(p.a>=0||p.b>=0||p.e>=0))items.add(R.string.sign);
+        items.add(R.string.copy_short);
+        items.add(R.string.txt);
+        String[] names=new String[items.size()];
+        for(int i=0;i<names.length;i++)names[i]=getString(items.get(i));
+        new AlertDialog.Builder(this).setItems(names,(dialog,i)->{
+            int item=items.get(i);
+            if(item==R.string.help)help();
+            else if(item==R.string.language)chooseLanguage();
+            else if(item==R.string.challenge)challenge(false);
+            else if(item==R.string.sign)save(p);
+            else if(item==R.string.txt)guide();
+            else{
+                getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText(getString(R.string.app_name),report));
+                if(Build.VERSION.SDK_INT<33)Toast.makeText(this,getString(R.string.copied),Toast.LENGTH_SHORT).show();
+            }
+        }).show();
+    }
+    void compact(LinearLayout bar,String name,View.OnClickListener click){
+        action(bar,name,click);
+        bar.getChildAt(bar.getChildCount()-1).setLayoutParams(new LinearLayout.LayoutParams(-2,-2));
     }
     void render(Probe p){
         shown=p;
@@ -464,12 +497,27 @@ public class Main extends Activity {
         int tag=new int[]{R.string.badge_device,R.string.badge_script,R.string.badge_txt,R.string.badge_signed}[p.mode];
         int color=new int[]{mint,0xff92ccff,amber,0xffcebaff}[p.mode];
         String badge=getString(tag);
-        stretch(label(head,getString(R.string.brand),15,mint));
-        action(head,getString(R.string.help),v->help());
-        gap(head);
-        action(head,getString(R.string.language),v->chooseLanguage());
-        gap(head);
-        action(head,getString(p.mode==DIRECT?R.string.scan:R.string.back),v->scan());
+        TextView brand=label(head,getString(R.string.brand),16,mint);
+        brand.setTypeface(null,android.graphics.Typeface.BOLD);
+        stretch(brand);
+        compact(head,getString(R.string.more),v->more(p));
+        LinearLayout tools=row();
+        tools.setPadding(0,dp(6),0,dp(10));
+        action(tools,getString(R.string.method),v->scan());
+        gap(tools);
+        action(tools,getString(R.string.live),v->{
+            if(Build.VERSION.SDK_INT<29)message(getString(R.string.old));else challenge(true);
+        });
+        gap(tools);
+        action(tools,getString(R.string.import_report),v->startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT)
+            .addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"),10));
+        int active=p.mode==DIRECT?0:p.mode==SCRIPT?2:4;
+        TextView selected=(TextView)tools.getChildAt(active);
+        selected.setSelected(true);
+        selected.setTypeface(null,android.graphics.Typeface.BOLD);
+        selected.setBackground(box(color));
+        selected.setTextColor(0xff0d161f);
+        selected.setOnFocusChangeListener((v,focus)->v.setBackground(box(focus?white:color)));
         V4 x=p.imported;
         String model=p.saved!=null?p.saved.model:x==null?Build.MODEL:clean(x.model);
         String device=V4.join(model.isEmpty()?getString(R.string.unknown_model):model,
@@ -485,16 +533,24 @@ public class Main extends Activity {
         TextView detail=label(root,clean(info),12,muted);
         detail.setSingleLine();detail.setEllipsize(android.text.TextUtils.TruncateAt.END);
         LinearLayout band=row();
-        band.setBackground(box(0xff192835));
-        band.setPadding(dp(10),dp(4),dp(10),dp(4));
-        stretch(label(band,badge,14,color));
+        GradientDrawable panel=box(new int[]{0xff12392f,0xff14304b,0xff432f18,0xff302443}[p.mode]);
+        panel.setStroke(dp(1),color);
+        band.setBackground(panel);
+        band.setPadding(dp(12),dp(6),dp(7),dp(6));
+        TextView status=label(band,badge,18,color);
+        status.setTypeface(null,android.graphics.Typeface.BOLD);
+        stretch(status);
+        compact(band,getString(R.string.why),v->{
+            int reason=new int[]{R.string.ex_device,R.string.ex_live,R.string.ex_text,R.string.ex_history}[p.mode];
+            String explanation=getString(reason);
+            if(p.saved!=null)explanation=detail.getText()+"\\n\\n"+explanation;
+            new AlertDialog.Builder(this).setTitle(badge).setMessage(explanation)
+                .setPositiveButton(R.string.ok,null).show();
+        });
         String check="";
         if(p.mode!=TEXT){
             check=V4.join(getString(R.string.code,p.code),
                 new java.text.SimpleDateFormat("MM-dd HH:mm:ss",Locale.ROOT).format(new Date(p.time)));
-            TextView t=label(band,check,12,white);
-            t.setMaxWidth(getResources().getDisplayMetrics().widthPixels/2-dp(35));
-            t.setGravity(Gravity.END);
         }
         report=getString(R.string.unsigned)+"\n"+badge+"\n"+check+"\n"+device+"\n"+clean(info);
         LinearLayout cards=row(); cards.setPadding(0,dp(6),0,dp(5));
@@ -507,28 +563,6 @@ public class Main extends Activity {
         String note=getString(noteId);
         label(root,note,13,missing?amber:muted);
         report+="\n"+note;
-        LinearLayout tools=row(); tools.setPadding(0,dp(6),0,0);
-        action(tools,getString(R.string.challenge),v->challenge(false));
-        gap(tools);
-        action(tools,getString(R.string.live),v->{
-            if(Build.VERSION.SDK_INT<29)message(getString(R.string.old));else challenge(true);
-        });
-        gap(tools);
-        action(tools,getString(R.string.import_report),v->startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT)
-            .addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"),10));
-        LinearLayout foot=row(); foot.setPadding(0,dp(6),0,0);
-        if((p.mode==DIRECT||p.mode==SCRIPT)&&(p.a>=0||p.b>=0||p.e>=0)){
-            action(foot,getString(R.string.sign),v->{
-                save(p);
-            });
-            gap(foot);
-        }
-        action(foot,getString(R.string.copy_short),v->{
-            getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText(getString(R.string.app_name),report));
-            if(Build.VERSION.SDK_INT<33)Toast.makeText(this,getString(R.string.copied),Toast.LENGTH_SHORT).show();
-        });
-        gap(foot);
-        action(foot,getString(R.string.txt),v->guide());
-        label(root,getString(R.string.offline),11,muted);
+        if(!check.isEmpty())label(root,check,13,muted);
     }
 }

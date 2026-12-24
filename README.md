@@ -2,7 +2,7 @@
 
 ## 1.4 beta · Check a result / 如何核对结果
 
-Tap **Help** for a short guide. **Check code** starts a fresh scan with six digits chosen by the buyer. The code is a visual check, not proof of authenticity.
+Use **System read**, **Run live** or **Import report**. Tap **Explain** beside the result to check its source. **More** contains Help, Language, Check code and report tools. **Check code** starts a fresh scan with six digits chosen by the buyer. The code is a visual check, not proof of authenticity.
 
 | Source / 来源 | What it means / 含义 |
 | --- | --- |
@@ -11,9 +11,9 @@ Tap **Help** for a short guide. **Check code** starts a fresh scan with six digi
 | Imported TXT / 外部 TXT | Unverified. Any text can be edited. 文本可修改，不能转签。 |
 | History / 历史报告 | Signature validated against the current installation. 仅证明签名后内容未改，保留原始来源。 |
 
-**Live script** (Android 10+) exports a unique pair of scripts. Use your trusted handheld root runner to run the named file in Download within three minutes. Return to FlashScope. No intermediate report, network access or root permission for the app is needed. Requires Android shell tools including base64 and am, a sender allowed to deliver DUMP-protected broadcasts and a running app process. The app tries to remove both scripts after use or cancellation. If the process is killed, delete the unused pair and start over.
+**Run live** (Android 10+) exports a unique pair of scripts. Use your trusted handheld root runner to run the named file in Download within three minutes. Return to FlashScope. No intermediate report, network access or root permission for the app is needed. Requires Android shell tools including base64 and am, a sender allowed to deliver DUMP-protected broadcasts and a running app process. The app tries to remove both scripts after use or cancellation. If the process is killed, delete the unused pair and start over.
 
-点「实时脚本」，可填写买家指定的六位验机码。在 3 分钟内用可信的掌机 Root 工具执行弹窗指定的 run_ 文件，返回应用查看。应用退出或工具不兼容时请重新开始或改用 TXT。每次只接受一个匹配会话的结果，无法鉴别已被修改的脚本。请只运行刚导出的脚本。
+点彩色状态栏旁的「说明」查看来源和可信范围。「更多」包含语言、验机码和报告工具。点「实时运行」，可填写买家指定的六位验机码。在 3 分钟内用可信的掌机 Root 工具执行弹窗指定的 run_ 文件，返回应用查看。应用退出或工具不兼容时请重新开始或改用 TXT。每次只接受一个匹配会话的结果，无法鉴别已被修改的脚本。请只运行刚导出的脚本。
 
 **Save signed** creates a minimal .fsr with origin, model, storage type, time, code and three readings. Import to verify it locally. The Android Keystore key stays with this installation. Clearing app data or uninstalling can invalidate verification. No remote verification or device attestation. A copied text summary has no signature.
 
@@ -21,9 +21,9 @@ Tap **Help** for a short guide. **Check code** starts a fresh scan with six digi
 
 ## Language / 语言
 
-FlashScope follows your system language by default. Chinese locales use Simplified Chinese. All other locales use English. Tap **Language** or **语言 / EN** to choose **System default**, **简体中文**, or **English**. The app remembers your choice and keeps the current report open when you switch.
+FlashScope follows your system language by default. Chinese locales use Simplified Chinese. All other locales use English. Open **More**, then tap **Language** or **语言 / EN** to choose **System default**, **简体中文**, or **English**. The app remembers your choice and keeps the current report open when you switch.
 
-默认跟随系统。中文系统使用简体中文，其他系统使用英文。点顶部的「语言 / EN」或「Language」即可切换，应用会记住选择。
+默认跟随系统。中文系统使用简体中文，其他系统使用英文。点「更多」中的「语言 / EN」或「Language」即可切换，应用会记住选择。
 
 ## Quick start
 
@@ -43,10 +43,10 @@ If your handheld has a trusted root script runner, back up existing reports, exp
 
 仅适用于提供可信 Root 脚本执行功能的掌机。应用本身不申请 Root。
 
-1. 先备份 Download 中的旧报告并移走同名旧脚本。在「TXT 脚本」中点「导出两个脚本」。Android 8 和 9 需要手动选择两次保存位置。
+1. 先备份 Download 中的旧报告并移走同名旧脚本。在「更多 → TXT 脚本」中点「导出两个脚本」。Android 8 和 9 需要手动选择两次保存位置。
 2. 确认内置存储 Download 中有刚导出的 `flash_probe.sh` 和 `run_flash_probe.sh`，且文件名没有额外编号。只运行可信且未被改动的脚本。
 3. 用掌机自带的 Root 脚本功能执行 `run_flash_probe.sh`。它会调用主脚本，覆盖 Download 中的 `flash_probe_report.txt`。
-4. 回到应用点「导入报告」，在内置存储的 Download 中选择该文件。核对机型和生成时间，点「返回本机」可恢复实时检测。
+4. 回到应用点「导入报告」，在内置存储的 Download 中选择该文件。核对机型和生成时间，点「系统直读」可恢复实时检测。
 
 应用读取完整的 v4 文本报告（上限 512 KB），按健康字段完整度选择单个控制器。报告可能包含设备型号、固件、内存和系统路径，请在分享前检查内容。
 
