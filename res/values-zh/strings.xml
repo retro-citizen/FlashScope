@@ -27,7 +27,7 @@
     <string name="urgent">紧急</string>
     <string name="exceeded">超出额定寿命</string>
     <string name="unknown">未知</string>
-    <string name="brand">闪存体检</string>
+    <string name="brand">闪存体检  FlashScope</string>
     <string name="scan">重新检测</string>
     <string name="back">返回本机</string>
     <string name="imported">导入文件 v4</string>
@@ -55,7 +55,7 @@
     <string name="live">实时运行</string>
     <string name="live_help">将一次性脚本导出到 Download。请在 3 分钟内用掌机的 Root 工具运行新生成的 run_ 文件，然后回到这里。无需导入 TXT。</string>
     <string name="wait_title">剩余时间  %1$s</string>
-    <string name="wait_body">请在 3 分钟内用掌机 Root 工具运行 Download 中的这个文件，然后返回。\n\n%1$s\n\n只运行刚导出的文件。</string>
+    <string name="wait_body">请用掌机 Root 工具运行 Download 中的这个文件，然后返回。\n\n%1$s\n\n核对 run_ 后的日期和时间。无需运行 fs_ 文件。</string>
     <string name="cancel">取消</string>
     <string name="timeout">没有收到结果。请重新开始，或使用 TXT 脚本。</string>
     <string name="sign_error">无法在本机保存签名报告。</string>
@@ -86,4 +86,8 @@
     <string name="again">重新运行</string>
     <string name="recorded">检测时间 %1$s</string>
     <string name="history_error">本次结果保存失败，仍可查看之前保存的记录。</string>
+    <string name="stop_title">取消本次运行？</string>
+    <string name="stop_body">本次脚本将失效，上次保存的结果会保留。</string>
+    <string name="keep_waiting">继续等待</string>
+    <string name="stop_run">确认取消</string>
 </resources>

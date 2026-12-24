@@ -48,7 +48,9 @@ public final class Live extends BroadcastReceiver {
             token=Base64.getUrlEncoder().withoutPadding().encodeToString(entropy);
             String suffix=token.substring(0,8);
             file="fs_"+suffix+".sh";
-            runner="run_"+code+"_"+suffix+".sh";
+            String stamp=new java.text.SimpleDateFormat("yyyyMMdd_HHmmss",java.util.Locale.ROOT)
+                .format(new java.util.Date());
+            runner="run_"+stamp+"_"+code+"_"+suffix+".sh";
         }
     }
     static Session current;

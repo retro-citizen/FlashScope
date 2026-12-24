@@ -23,6 +23,10 @@ Use **System read**, **Run live** or **Import report**. Tap **Explain** beside t
 
 「实时运行」保留最近一次有有效读数的回传，仅在应用内保存一条签名摘要。再次进入会显示原检测时间，点「重新运行」复测。取消、超时和导入文件都不会更新这条记录。
 
+Match the full filename shown in FlashScope. The date and local time follow run_ (YYYYMMDD_HHMMSS). Back and outside taps keep the timer running. Choose Cancel and confirm to stop.
+
+请核对弹窗中的完整文件名，run_ 后依次是生成日期和本地时间（年月日_时分秒）。按返回键或点弹窗外仍会继续等待。点「取消」并确认后，本次脚本失效。
+
 ## Language / 语言
 
 FlashScope follows your system language by default. Chinese locales use Simplified Chinese. All other locales use English. Open **More**, then tap **Language** or **语言 / EN** to choose **System default**, **简体中文**, or **English**. The app remembers your choice and keeps the current report open when you switch.

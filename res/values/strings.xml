@@ -27,7 +27,7 @@
     <string name="urgent">Urgent</string>
     <string name="exceeded">Rated life exceeded</string>
     <string name="unknown">Unknown</string>
-    <string name="brand">FLASH SCOPE</string>
+    <string name="brand">闪存体检  FlashScope</string>
     <string name="scan">Rescan</string>
     <string name="back">This device</string>
     <string name="imported">Imported v4 report</string>
@@ -55,7 +55,7 @@
     <string name="live">Run live</string>
     <string name="live_help">Export a one-time script to Download. Run the new run_ file in a trusted root tool within 3 minutes, then return here. No TXT file is created.</string>
     <string name="wait_title">Time left  %1$s</string>
-    <string name="wait_body">Run this file from Download within 3 minutes, then return here.\n\n%1$s\n\nUse only the file you just created.</string>
+    <string name="wait_body">In Download, run only this file with your root tool, then return here.\n\n%1$s\n\nMatch the date and time after run_. Ignore fs_ files.</string>
     <string name="cancel">Cancel</string>
     <string name="timeout">No result received. Start again or use the TXT option.</string>
     <string name="sign_error">Could not save a signed report on this device.</string>
@@ -86,4 +86,8 @@
     <string name="again">Run again</string>
     <string name="recorded">Recorded %1$s</string>
     <string name="history_error">Could not save this result. Any earlier record remains available.</string>
+    <string name="stop_title">Cancel this run?</string>
+    <string name="stop_body">The current script will expire. Your previous result will stay saved.</string>
+    <string name="keep_waiting">Keep waiting</string>
+    <string name="stop_run">Cancel run</string>
 </resources>

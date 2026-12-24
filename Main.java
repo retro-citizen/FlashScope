@@ -147,7 +147,7 @@ public class Main extends Activity {
         }
     }
     Probe shown;
-    AlertDialog waiting;
+    AlertDialog waiting, confirmStop;
     byte[] pending;
     final Handler timer=new Handler(Looper.getMainLooper());
     int request;
@@ -165,6 +165,7 @@ public class Main extends Activity {
     }
     @Override protected void onDestroy(){
         timer.removeCallbacksAndMessages(null);
+        if(confirmStop!=null)confirmStop.dismiss();
         if(waiting!=null)waiting.dismiss();
         super.onDestroy();
     }
@@ -188,6 +189,7 @@ public class Main extends Activity {
             if(!code.matches("[0-9]{6}")){input.setError(getString(R.string.six));return;}
             d.dismiss();
             if(!script){scan(code);return;}
+            if(Live.current!=null){deliver();return;}
             Live.Session s=new Live.Session(code);
             Live.current=s;
             deliver();
@@ -207,8 +209,24 @@ public class Main extends Activity {
             if(waiting==null){
                 waiting=new AlertDialog.Builder(this).setTitle(title)
                     .setMessage(s.created.isEmpty()?getString(R.string.scanning):getString(R.string.wait_body,s.runner))
-                    .setNegativeButton(R.string.cancel,(d,w)->cancel(s))
-                    .setOnCancelListener(d->cancel(s)).show();
+                    .setCancelable(false)
+                    .setNegativeButton(R.string.cancel,null).show();
+                waiting.setCanceledOnTouchOutside(false);
+                waiting.getButton(AlertDialog.BUTTON_NEGATIVE).setOnClickListener(v->{
+                    if(Live.current!=s||confirmStop!=null)return;
+                    confirmStop=new AlertDialog.Builder(this)
+                        .setTitle(R.string.stop_title)
+                        .setMessage(R.string.stop_body)
+                        .setNegativeButton(R.string.keep_waiting,null)
+                        .setPositiveButton(R.string.stop_run,(d,w)->{
+                            if(s.result==null)cancel(s);else deliver();
+                        }).create();
+                    confirmStop.setOnDismissListener(d->{
+                        if(confirmStop==d)confirmStop=null;
+                    });
+                    confirmStop.show();
+                    confirmStop.getButton(AlertDialog.BUTTON_NEGATIVE).requestFocus();
+                });
             }else{
                 waiting.setTitle(title);
                 if(!s.created.isEmpty())waiting.setMessage(getString(R.string.wait_body,s.runner));
@@ -232,6 +250,7 @@ public class Main extends Activity {
         if(Live.current!=s)return;
         timer.removeCallbacks(tick);
         Live.current=null;
+        if(confirmStop!=null){confirmStop.dismiss();confirmStop=null;}
         if(waiting!=null){waiting.dismiss();waiting=null;}
         new Thread(()->{
             for(Uri u:s.created)try{getContentResolver().delete(u,null,null);}catch(Exception ignored){}
@@ -546,6 +565,15 @@ public class Main extends Activity {
         String badge=getString(tag);
         TextView brand=label(head,getString(R.string.brand),16,mint);
         brand.setTypeface(null,android.graphics.Typeface.BOLD);
+        try{
+            String version=getPackageManager().getPackageInfo(getPackageName(),0).versionName;
+            android.text.SpannableString titleText=new android.text.SpannableString(
+                getString(R.string.brand)+"   v"+version);
+            int start=titleText.length()-version.length()-1;
+            titleText.setSpan(new android.text.style.RelativeSizeSpan(0.76f),start,titleText.length(),0);
+            titleText.setSpan(new android.text.style.ForegroundColorSpan(muted),start,titleText.length(),0);
+            brand.setText(titleText);
+        }catch(android.content.pm.PackageManager.NameNotFoundException ignored){}
         stretch(brand);
         compact(head,getString(R.string.more),v->more(p));
         LinearLayout tools=row();
