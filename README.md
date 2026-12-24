@@ -1,5 +1,17 @@
 # FlashScope · 闪存体检
 
+## v1.4 Beta 5
+
+[下载 Beta 5 APK / Download Beta 5 APK](https://github.com/retro-citizen/FlashScope/releases/download/v1.4-beta5/FlashScope-v1.4-beta5.apk) · [核查源码 / Review source](https://github.com/retro-citizen/FlashScope/tree/v1.4-beta5)
+
+**防君子不防小人。** Beta 帮你识别改过的报告，无法排除蓄意造假。现场验机先用「系统直读」。读不到时，用掌机自带的 Root 工具「实时运行」，三分钟内核对本次回传。上次结果会标明时间，可点「重新运行」复测。
+
+TXT 可以编辑。本机验签只能确认报告签名后没被改过。读取和解析代码完全公开，欢迎核查。结果取决于设备上报的数据。「未读到」表示无法判断磨损。
+
+**It keeps honest people honest. It can’t stop a determined fraudster.** Try **System read** first. If readings are missing, choose **Run live** and use the handheld’s root tool within three minutes. The app matches the reply to that session. **Run again** refreshes a dated result.
+
+TXT files are editable. A valid local signature only confirms the report hasn’t changed since signing. The reader and parser are open source. Results depend on what the device reports. Missing readings tell you nothing about wear.
+
 ## Language / 语言
 
 FlashScope 1.2 follows your system language by default. Chinese locales use Simplified Chinese. All other locales use English. Tap **Language** or **语言 / EN** to choose **System default**, **简体中文**, or **English**. The app remembers your choice and keeps the current report open when you switch.
