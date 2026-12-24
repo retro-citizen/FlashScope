@@ -90,4 +90,6 @@
     <string name="stop_body">本次脚本将失效，上次保存的结果会保留。</string>
     <string name="keep_waiting">继续等待</string>
     <string name="stop_run">确认取消</string>
+    <string name="updates">下载最新版 ↗</string>
+    <string name="link_copied">未找到浏览器，已复制下载链接。</string>
 </resources>

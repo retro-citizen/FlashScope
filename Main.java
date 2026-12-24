@@ -646,5 +646,29 @@ public class Main extends Activity {
             bottom.setPadding(0,dp(8),0,0);
             action(bottom,getString(R.string.again),v->challenge(true));
         }
+        String updates="github.com/retro-citizen/FlashScope/releases";
+        LinearLayout link=new LinearLayout(this);
+        link.setOrientation(LinearLayout.VERTICAL);
+        link.setGravity(Gravity.CENTER);
+        root.addView(link,-1,-2);
+        TextView caption=label(link,getString(R.string.updates),13,mint);
+        caption.setGravity(Gravity.CENTER);
+        TextView address=label(link,updates,13,mint);
+        address.setGravity(Gravity.CENTER);
+        link.setPadding(0,dp(12),0,dp(12));
+        link.setFocusable(true);
+        link.setOnFocusChangeListener((v,f)->{
+            caption.setTextColor(f?white:mint);
+            address.setTextColor(f?white:mint);
+        });
+        link.setOnClickListener(v->{
+            try{
+                startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse("https://"+updates)));
+            }catch(android.content.ActivityNotFoundException e){
+                getSystemService(ClipboardManager.class).setPrimaryClip(
+                    ClipData.newPlainText("FlashScope","https://"+updates));
+                message(getString(R.string.link_copied));
+            }
+        });
     }
 }

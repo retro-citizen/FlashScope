@@ -90,4 +90,6 @@
     <string name="stop_body">The current script will expire. Your previous result will stay saved.</string>
     <string name="keep_waiting">Keep waiting</string>
     <string name="stop_run">Cancel run</string>
+    <string name="updates">Download the latest version ↗</string>
+    <string name="link_copied">No browser found. Download link copied.</string>
 </resources>

@@ -1,31 +1,14 @@
 # FlashScope · 闪存体检
 
-## 1.4 beta · Check a result / 如何核对结果
+[下载 Beta 5 APK / Download Beta 5 APK](https://github.com/retro-citizen/FlashScope/releases/download/v1.4-beta5/FlashScope-v1.4-beta5.apk) · [核查源码 / Review source](https://github.com/retro-citizen/FlashScope/tree/v1.4-beta5)
 
-Use **System read**, **Run live** or **Import report**. Tap **Explain** beside the result to check its source. **More** contains Help, Language, Check code and report tools. **Check code** starts a fresh scan with six digits chosen by the buyer. The code is a visual check, not proof of authenticity.
+**防君子不防小人。** Beta 帮你识别改过的报告，无法排除蓄意造假。现场验机先用「系统直读」。读不到时，用掌机自带的 Root 工具「实时运行」，三分钟内核对本次回传。上次结果会标明时间，可点「重新运行」复测。
 
-| Source / 来源 | What it means / 含义 |
-| --- | --- |
-| On device / 本机直读 | The app read locally accessible fields. 未读到无法判断磨损。 |
-| Live script / 脚本回传 | The running app received one reply. A modified script can lie. 脚本数据未经认证。 |
-| Imported TXT / 外部 TXT | Unverified. Any text can be edited. 文本可修改，不能转签。 |
-| History / 历史报告 | Signature validated against the current installation. 仅证明签名后内容未改，保留原始来源。 |
+TXT 可以编辑。本机验签只能确认报告签名后没被改过。读取和解析代码完全公开，欢迎核查。结果取决于设备上报的数据。「未读到」表示无法判断磨损。
 
-**Run live** (Android 10+) exports a unique pair of scripts. Use your trusted handheld root runner to run the named file in Download within three minutes. Return to FlashScope. No intermediate report, network access or root permission for the app is needed. Requires Android shell tools including base64 and am, a sender allowed to deliver DUMP-protected broadcasts and a running app process. The app tries to remove both scripts after use or cancellation. If the process is killed, delete the unused pair and start over.
+**It keeps honest people honest. It can’t stop a determined fraudster.** Try **System read** first. If readings are missing, choose **Run live** and use the handheld’s root tool within three minutes. The app matches the reply to that session. **Run again** refreshes a dated result.
 
-点彩色状态栏旁的「说明」查看来源和可信范围。「更多」包含语言、验机码和报告工具。点「实时运行」，可填写买家指定的六位验机码。在 3 分钟内用可信的掌机 Root 工具执行弹窗指定的 run_ 文件，返回应用查看。应用退出或工具不兼容时请重新开始或改用 TXT。每次只接受一个匹配会话的结果，无法鉴别已被修改的脚本。请只运行刚导出的脚本。
-
-**Save signed** creates a minimal .fsr with origin, model, storage type, time, code and three readings. Import to verify it locally. The Android Keystore key stays with this installation. Clearing app data or uninstalling can invalidate verification. No remote verification or device attestation. A copied text summary has no signature.
-
-「保存签名报告」仅保存来源、机型、存储类型、时间、验机码及三项读数。用「导入报告」在同一次安装中验证 .fsr。重装、清除数据或换机后无法验签。签名不验证硬件真实性，复制的文本没有签名。
-
-**Run live** recalls the most recent signed script result with at least one usable reading. **Run again** starts a new session. A matching session links a response to a request but cannot prove the script is genuine.
-
-「实时运行」保留最近一次有有效读数的回传，仅在应用内保存一条签名摘要。再次进入会显示原检测时间，点「重新运行」复测。取消、超时和导入文件都不会更新这条记录。
-
-Match the full filename shown in FlashScope. The date and local time follow run_ (YYYYMMDD_HHMMSS). Back and outside taps keep the timer running. Choose Cancel and confirm to stop.
-
-请核对弹窗中的完整文件名，run_ 后依次是生成日期和本地时间（年月日_时分秒）。按返回键或点弹窗外仍会继续等待。点「取消」并确认后，本次脚本失效。
+TXT files are editable. A valid local signature only confirms the report hasn’t changed since signing. The reader and parser are open source. Results depend on what the device reports. Missing readings tell you nothing about wear.
 
 ## Language / 语言
 
