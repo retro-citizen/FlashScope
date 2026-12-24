@@ -1,22 +1,20 @@
-# FlashScope · 闪存体检
+# FlashScope · 闪存体检 v2.0
 
-## v1.4 Beta 5
+[下载 v2.0 APK / Download v2.0 APK](https://github.com/retro-citizen/FlashScope/releases/download/v2.0/FlashScope-v2.0.apk) · [核查源码 / Review source](https://github.com/retro-citizen/FlashScope/tree/v2.0)
 
-[下载 Beta 5 APK / Download Beta 5 APK](https://github.com/retro-citizen/FlashScope/releases/download/v1.4-beta5/FlashScope-v1.4-beta5.apk) · [核查源码 / Review source](https://github.com/retro-citizen/FlashScope/tree/v1.4-beta5)
-
-TXT 报告可以修改。Beta 版新增实时核验，方便你当场查看掌机读数。**防君子不防小人。**
+TXT 报告可以修改。2.0 版新增实时核验，方便你当场查看掌机读数。**防君子不防小人。**
 
 先点「系统直读」。读不到时，点「实时运行」，在 3 分钟内用掌机自带的 Root 工具运行弹窗指定的脚本，再回到应用看结果。已有记录时，点「重新运行」复测。
 
-TXT reports can be edited. This beta lets you check readings on the spot. **It keeps honest people honest.**
+TXT reports can be edited. FlashScope 2.0 lets you check readings on the spot. **It keeps honest people honest.**
 
 Tap **System read** first. If readings are missing, tap **Run live**. Within 3 minutes, use your handheld’s root tool to run the script shown, then return to the app. If you see a saved result, tap **Run again** for a fresh reading.
 
 ## Language / 语言
 
-FlashScope 1.2 follows your system language by default. Chinese locales use Simplified Chinese. All other locales use English. Tap **Language** or **语言 / EN** to choose **System default**, **简体中文**, or **English**. The app remembers your choice and keeps the current report open when you switch.
+FlashScope follows your system language by default. Chinese locales use Simplified Chinese. All other locales use English. Open **More**, then tap **Language** or **语言 / EN** to choose **System default**, **简体中文**, or **English**. The app remembers your choice and keeps the current report open when you switch.
 
-默认跟随系统。中文系统使用简体中文，其他系统使用英文。点顶部的「语言 / EN」或「Language」即可切换，应用会记住选择。
+默认跟随系统。中文系统使用简体中文，其他系统使用英文。点「更多」中的「语言 / EN」或「Language」即可切换，应用会记住选择。
 
 ## Quick start
 
@@ -36,10 +34,10 @@ If your handheld has a trusted root script runner, back up existing reports, exp
 
 仅适用于提供可信 Root 脚本执行功能的掌机。应用本身不申请 Root。
 
-1. 先备份 Download 中的旧报告并移走同名旧脚本。在「Root 脚本」中点「导出两个脚本」。Android 8 和 9 需要手动选择两次保存位置。
+1. 先备份 Download 中的旧报告并移走同名旧脚本。在「更多 → TXT 脚本」中点「导出两个脚本」。Android 8 和 9 需要手动选择两次保存位置。
 2. 确认内置存储 Download 中有刚导出的 `flash_probe.sh` 和 `run_flash_probe.sh`，且文件名没有额外编号。只运行可信且未被改动的脚本。
 3. 用掌机自带的 Root 脚本功能执行 `run_flash_probe.sh`。它会调用主脚本，覆盖 Download 中的 `flash_probe_report.txt`。
-4. 回到应用点「导入报告」，在内置存储的 Download 中选择该文件。核对机型和生成时间，点「返回本机」可恢复实时检测。
+4. 回到应用点「导入报告」，在内置存储的 Download 中选择该文件。核对机型和生成时间，点「系统直读」可恢复实时检测。
 
 应用读取完整的 v4 文本报告（上限 512 KB），按健康字段完整度选择单个控制器。报告可能包含设备型号、固件、内存和系统路径，请在分享前检查内容。
 
@@ -52,3 +50,8 @@ If your handheld has a trusted root script runner, back up existing reports, exp
 在 PowerShell 中运行 `./build.ps1 -Tools <工具目录>`。工具目录需包含 JDK 17（jdk17*）、Android SDK Platform 34（android-34）和 Build Tools 34（android-14）。脚本生成本地测试签名，不能覆盖安装正式版。
 
 仓库不包含实机报告。解析器测试需要自行准备对应的七份 v4 样例。
+
+Run standalone receipt tests with JDK 17 from the source directory.
+
+    javac -encoding UTF-8 -d build/test Receipt.java tests/ReceiptCheck.java
+    java -cp build/test local.flashscope.ReceiptCheck
