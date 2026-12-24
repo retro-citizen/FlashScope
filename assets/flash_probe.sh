@@ -145,6 +145,12 @@ main() {
         field removable "$p/removable"
         t=$(cat "$p/device/type" 2>/dev/null)
         field card_type "$p/device/type"
+        # Boot partitions distinguish embedded MMC from an external SD card.
+        embedded=0
+        if [ -L "${p}boot0" ] && [ -L "${p}boot1" ]; then
+            embedded=1
+            echo "mmc_boot_partitions = 1"
+        fi
         case "$t" in
             SD|SDIO|SDcombo) echo 'External SD/SDIO: skipping eMMC health interpretation'; continue;;
             MMC) echo 'MMC device (typically embedded eMMC)';;
@@ -153,6 +159,18 @@ main() {
         for f in name manfid oemid date rev fwrev hwrev prv pre_eol_info life_time; do field "$f" "$p/device/$f"; done
         e=$(cat "$p/device/pre_eol_info" 2>/dev/null)
         v=$(cat "$p/device/life_time" 2>/dev/null)
+        # Only use vendor boot data for the MMC device that hosts userdata.
+        case "$(readlink -f /dev/block/by-name/userdata 2>/dev/null)" in
+            /dev/block/mmcblk${n}p[0-9]*)
+                if [ "$embedded" = 1 ] || [ "$t" = MMC ]; then
+                    echo "userdata_mmc = 1"
+                    if [ -d /proc/bootdevice ]; then
+                        for key in life_time_est_typ_a life_time_est_typ_b pre_eol_info product_name manfid; do
+                            field "boot_$key" "/proc/bootdevice/$key"
+                        done
+                    fi
+                fi;;
+        esac
         if [ "$t" = MMC ] && [ -n "$v" ]; then
             a=${v%% *}; b=${v##* }
             printf 'Pre-EOL decoded = %s\nLife A decoded = %s\nLife B decoded = %s\n' "$(eol "$e")" "$(life "$a")" "$(life "$b")"
@@ -167,4 +185,8 @@ main() {
 }
 
 # Report only; no changes to hardware, system settings or security policy.
-main > "$OUT" 2>&1
+if [ "$1" = "--stdout" ]; then
+    main
+else
+    main > "$OUT" 2>&1
+fi

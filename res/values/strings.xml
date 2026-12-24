@@ -44,4 +44,5 @@
     <string name="offline">Offline  ·  Read only</string>
     <string name="copy">Copy report</string>
     <string name="copied">Copied</string>
+    <string name="blocked_report">The script finished, but the system denied access to health data. Missing readings do not indicate wear.</string>
 </resources>

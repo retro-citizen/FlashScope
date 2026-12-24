@@ -44,4 +44,5 @@
     <string name="offline">离线检测  ·  只读</string>
     <string name="copy">复制报告</string>
     <string name="copied">已复制</string>
+    <string name="blocked_report">脚本已执行完毕，但系统拒绝读取部分或全部健康数据。未读到不代表闪存损坏。</string>
 </resources>

@@ -25,6 +25,16 @@ public class Check {
         }
         if(sample("===== UFS CONTROLLER 1 =====\neol_info = [UNAVAILABLE]\n===== END =====").e!=-1)
             throw new AssertionError();
+        String blocked="===== UFS CONTROLLER 1 =====\neol_info = [UNAVAILABLE]\n"+
+                "--- mmcblk0 ---\npath = /sys/devices/platform/bootdevice/mmc_host/mmc0/mmc0:0001/block/mmcblk0\n"+
+                "card_type = [UNAVAILABLE]\nlife_time = [UNAVAILABLE] Permission denied\n";
+        x=sample(blocked+"===== END =====");
+        if(!x.type.equals("eMMC")||!x.restricted||x.a!=-1||x.b!=-1||x.e!=-1)throw new AssertionError();
+        String vendor="boot_life_time_est_typ_a = 0x03\nboot_life_time_est_typ_b = 02\nboot_pre_eol_info = 01\n";
+        if(sample(blocked+vendor+"===== END =====").a!=-1)throw new AssertionError();
+        x=sample(blocked+"userdata_mmc = 1\n"+vendor+"===== END =====");
+        if(x.a!=3||x.b!=2||x.e!=1)throw new AssertionError();
+        if(sample(blocked+"card_type = SD\n"+vendor+"===== END =====").type.equals("eMMC"))throw new AssertionError();
         System.out.println("OK");
     }
 }

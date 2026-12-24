@@ -107,11 +107,29 @@ public class Main extends Activity {
                 return;
             }
             String m="/sys/block/mmcblk0/device/";
-            if("MMC".equals(read(m+"type"))){
+            String card=read(m+"type");
+            boolean embedded=false;
+            try{
+                android.system.Os.readlink("/sys/block/mmcblk0boot0");
+                android.system.Os.readlink("/sys/block/mmcblk0boot1");
+                embedded=true;
+            }catch(android.system.ErrnoException ignored){}
+            if("MMC".equals(card)||(card.isEmpty()&&embedded)){
                 type="eMMC"; source=m; info=read(m+"name");
                 String[] life=read(m+"life_time").split("\\s+");
                 if(life.length>=2){a=number(life[0]); b=number(life[1]);}
                 e=number(read(m+"pre_eol_info"));
+                try{
+                    String target=android.system.Os.readlink("/dev/block/by-name/userdata");
+                    if(target.matches("(.*/)?mmcblk0p[0-9]+")){
+                        String boot="/proc/bootdevice/";
+                        if(a<0)a=V4.hex(read(boot+"life_time_est_typ_a"));
+                        if(b<0)b=V4.hex(read(boot+"life_time_est_typ_b"));
+                        if(e<0)e=V4.hex(read(boot+"pre_eol_info"));
+                        if(info.isEmpty())info=read(boot+"product_name");
+                    }
+                }catch(android.system.ErrnoException ignored){}
+
             }
         }
     }
@@ -242,7 +260,7 @@ public class Main extends Activity {
         LinearLayout cards=row(); cards.setPadding(0,dp(12),0,dp(10));
         metric(cards,getString(R.string.life_a),p.a,false); metric(cards,getString(R.string.life_b),p.b,false); metric(cards,getString(R.string.reserve),p.e,true);
         boolean missing=p.a<0||p.b<0||p.e<0;
-        String note=missing?(x!=null?getString(R.string.incomplete):(p.denied?getString(R.string.denied):getString(R.string.partial))):
+        String note=missing?(x!=null?getString(x.restricted?R.string.blocked_report:R.string.incomplete):(p.denied?getString(R.string.denied):getString(R.string.partial))):
             getString(R.string.note);
         label(root,note,14,missing?amber:muted);
         report+="\n"+note+"\n"+p.source;
