@@ -225,6 +225,7 @@ public class Main extends Activity {
         p.mode=SCRIPT;
         p.time=s.received;
         p.code=s.code;
+        if(validLive(p))remember(p);
         render(p);
     }
     void cancel(Live.Session s){
@@ -465,9 +466,55 @@ public class Main extends Activity {
     String clean(String s){
         return s.replaceAll("[\\p{C}\\p{Zl}\\p{Zp}]"," ").trim();
     }
+    static final int RECENT=4;
+    static final java.util.concurrent.ExecutorService historyIO=
+        java.util.concurrent.Executors.newSingleThreadExecutor();
+    static boolean validLive(Probe p){
+        return (p.a>=1&&p.a<=11)||(p.b>=1&&p.b<=11)||(p.e>=1&&p.e<=3);
+    }
+    void remember(Probe p){
+        historyIO.execute(()->{
+            try{
+                Receipt r=new Receipt("script",Build.MODEL,p.type,p.code,p.time,p.a,p.b,p.e);
+                String data=Base64.getEncoder().encodeToString(r.sign(Live.signer()));
+                if(!getSharedPreferences("recent",MODE_PRIVATE).edit().putString("live",data).commit())
+                    throw new IOException();
+            }catch(Exception e){message(getString(R.string.history_error));}
+        });
+    }
+    void openLive(){
+        if(Build.VERSION.SDK_INT<29){message(getString(R.string.old));return;}
+        if(Live.current!=null){deliver();return;}
+        int id=++request;
+        historyIO.execute(()->{
+            String data=getSharedPreferences("recent",MODE_PRIVATE).getString("live",null);
+            Probe p=new Probe();
+            try{
+                if(data!=null){
+                    Receipt r=Receipt.verify(Base64.getDecoder().decode(data),Live.verifier());
+                    if(!"script".equals(r.origin)||!Build.MODEL.equals(r.model))throw new IOException();
+                    p.a=r.a;p.b=r.b;p.e=r.e;p.type=r.type;p.code=r.code;p.time=r.time;
+                    p.saved=r;p.mode=RECENT;
+                }
+            }catch(Exception e){
+                runOnUiThread(()->{
+                    if(id==request&&!isDestroyed()&&!isFinishing())
+                        new AlertDialog.Builder(this).setMessage(R.string.invalid)
+                            .setPositiveButton(R.string.again,(d,w)->challenge(true))
+                            .setNegativeButton(R.string.close,null).show();
+                });
+                return;
+            }
+            runOnUiThread(()->{
+                if(id!=request||isDestroyed()||isFinishing()||Live.current!=null)return;
+                if(data==null)challenge(true);
+                else{last=null;render(p);}
+            });
+        });
+    }
     void more(Probe p){
         List<Integer> items=new ArrayList<>(Arrays.asList(R.string.help,R.string.language,R.string.challenge));
-        if((p.mode==DIRECT||p.mode==SCRIPT)&&(p.a>=0||p.b>=0||p.e>=0))items.add(R.string.sign);
+        if((p.mode==DIRECT||p.mode==SCRIPT||p.mode==RECENT)&&(p.a>=0||p.b>=0||p.e>=0))items.add(R.string.sign);
         items.add(R.string.copy_short);
         items.add(R.string.txt);
         String[] names=new String[items.size()];
@@ -494,8 +541,8 @@ public class Main extends Activity {
         root.removeAllViews();
         ((ScrollView)root.getParent()).scrollTo(0,0);
         LinearLayout head=row();
-        int tag=new int[]{R.string.badge_device,R.string.badge_script,R.string.badge_txt,R.string.badge_signed}[p.mode];
-        int color=new int[]{mint,0xff92ccff,amber,0xffcebaff}[p.mode];
+        int tag=new int[]{R.string.badge_device,R.string.badge_script,R.string.badge_txt,R.string.badge_signed,R.string.recent}[p.mode];
+        int color=new int[]{mint,0xff92ccff,amber,0xffcebaff,0xff92ccff}[p.mode];
         String badge=getString(tag);
         TextView brand=label(head,getString(R.string.brand),16,mint);
         brand.setTypeface(null,android.graphics.Typeface.BOLD);
@@ -506,12 +553,12 @@ public class Main extends Activity {
         action(tools,getString(R.string.method),v->scan());
         gap(tools);
         action(tools,getString(R.string.live),v->{
-            if(Build.VERSION.SDK_INT<29)message(getString(R.string.old));else challenge(true);
+            openLive();
         });
         gap(tools);
         action(tools,getString(R.string.import_report),v->startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT)
             .addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"),10));
-        int active=p.mode==DIRECT?0:p.mode==SCRIPT?2:4;
+        int active=p.mode==DIRECT?0:(p.mode==SCRIPT||p.mode==RECENT)?2:4;
         TextView selected=(TextView)tools.getChildAt(active);
         selected.setSelected(true);
         selected.setTypeface(null,android.graphics.Typeface.BOLD);
@@ -529,11 +576,13 @@ public class Main extends Activity {
         String date=x==null?p.date:x.date;
         if(!date.isEmpty())info=V4.join(info,getString(R.string.date_code,date));
         if(p.saved!=null)info=getString(p.saved.origin.equals("device")?R.string.history_device:R.string.history_script);
+        if(p.mode==RECENT)info=getString(R.string.recorded,
+            new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss",Locale.ROOT).format(new Date(p.time)));
         if(p.mode==TEXT)info=V4.join(Build.MODEL.equals(x.model)?"":getString(R.string.different),info,x.time);
         TextView detail=label(root,clean(info),12,muted);
         detail.setSingleLine();detail.setEllipsize(android.text.TextUtils.TruncateAt.END);
         LinearLayout band=row();
-        GradientDrawable panel=box(new int[]{0xff12392f,0xff14304b,0xff432f18,0xff302443}[p.mode]);
+        GradientDrawable panel=box(new int[]{0xff12392f,0xff14304b,0xff432f18,0xff302443,0xff14304b}[p.mode]);
         panel.setStroke(dp(1),color);
         band.setBackground(panel);
         band.setPadding(dp(12),dp(6),dp(7),dp(6));
@@ -541,9 +590,9 @@ public class Main extends Activity {
         status.setTypeface(null,android.graphics.Typeface.BOLD);
         stretch(status);
         compact(band,getString(R.string.why),v->{
-            int reason=new int[]{R.string.ex_device,R.string.ex_live,R.string.ex_text,R.string.ex_history}[p.mode];
+            int reason=new int[]{R.string.ex_device,R.string.ex_live,R.string.ex_text,R.string.ex_history,R.string.recent_help}[p.mode];
             String explanation=getString(reason);
-            if(p.saved!=null)explanation=detail.getText()+"\\n\\n"+explanation;
+            if(p.mode==HISTORY)explanation=detail.getText()+"\n\n"+explanation;
             new AlertDialog.Builder(this).setTitle(badge).setMessage(explanation)
                 .setPositiveButton(R.string.ok,null).show();
         });
@@ -564,5 +613,10 @@ public class Main extends Activity {
         label(root,note,13,missing?amber:muted);
         report+="\n"+note;
         if(!check.isEmpty())label(root,check,13,muted);
+        if(p.mode==SCRIPT||p.mode==RECENT){
+            LinearLayout bottom=row();
+            bottom.setPadding(0,dp(8),0,0);
+            action(bottom,getString(R.string.again),v->challenge(true));
+        }
     }
 }

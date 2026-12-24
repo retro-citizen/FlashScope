@@ -19,6 +19,10 @@ Use **System read**, **Run live** or **Import report**. Tap **Explain** beside t
 
 「保存签名报告」仅保存来源、机型、存储类型、时间、验机码及三项读数。用「导入报告」在同一次安装中验证 .fsr。重装、清除数据或换机后无法验签。签名不验证硬件真实性，复制的文本没有签名。
 
+**Run live** recalls the most recent signed script result with at least one usable reading. **Run again** starts a new session. A matching session links a response to a request but cannot prove the script is genuine.
+
+「实时运行」保留最近一次有有效读数的回传，仅在应用内保存一条签名摘要。再次进入会显示原检测时间，点「重新运行」复测。取消、超时和导入文件都不会更新这条记录。
+
 ## Language / 语言
 
 FlashScope follows your system language by default. Chinese locales use Simplified Chinese. All other locales use English. Open **More**, then tap **Language** or **语言 / EN** to choose **System default**, **简体中文**, or **English**. The app remembers your choice and keeps the current report open when you switch.

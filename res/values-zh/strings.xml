@@ -46,7 +46,7 @@
     <string name="copied">已复制</string>
     <string name="blocked_report">脚本已执行完毕，但系统拒绝读取部分或全部健康数据。未读到不代表闪存损坏。</string>
     <string name="help">使用说明</string>
-    <string name="instructions">「系统直读」刷新本机数据。「实时运行」配合掌机 Root 工具。「导入报告」可打开 TXT 或本次安装签过的 .fsr。\n\n点「更多」可设置验机码、切换语言或管理报告。</string>
+    <string name="instructions">「系统直读」刷新本机读数。「实时运行」首次启动脚本流程，之后显示上次记录，点底部「重新运行」复测。「导入报告」查看 TXT 或签名文件。</string>
     <string name="optional_code">可填六位数字，留空随机生成</string>
     <string name="challenge">验机码</string>
     <string name="challenge_help">输入买家指定的六位数字，当面重新检测。验机码用于核对本次检测。</string>
@@ -64,12 +64,12 @@
     <string name="sign">保存签名报告</string>
     <string name="txt">TXT 脚本</string>
     <string name="badge_device">系统直读  ·  本机直接采集</string>
-    <string name="badge_script">实时运行  ·  脚本数据未验证</string>
+    <string name="badge_script">实时运行 · 本次回传已核对</string>
     <string name="badge_txt">导入 TXT  ·  未经验证</string>
     <string name="badge_signed">历史报告  ·  本机验签通过</string>
     <string name="code">验机码 %1$s</string>
     <string name="history_device">原始来源为本机直读</string>
-    <string name="history_script">原始来源为脚本回传 · 数据未经验证</string>
+    <string name="history_script">原始来源为已核对会话的脚本回传</string>
     <string name="unsigned">纯文本副本 · 无签名</string>
     <string name="old">实时脚本需要 Android 10 或以上版本，可使用 TXT 脚本。</string>
     <string name="copy_short">复制文本</string>
@@ -78,7 +78,12 @@
     <string name="why">说明</string>
     <string name="method">系统直读</string>
     <string name="ex_device">应用直接读取本机系统提供的数据，未经过报告文件。点「系统直读」可重新检测。缺失的读数无法用于判断健康状况。</string>
-    <string name="ex_live">已收到本次运行的脚本回传。脚本可能被改动，读数真实性无法确认。可用「系统直读」交叉核对。</string>
+    <string name="ex_live">本次回传在 3 分钟内完成，会话标识与机型一致，无需导入 TXT。若脚本被修改，读数仍可能失真。</string>
     <string name="ex_text">TXT 内容可以修改，来源和读数都无法核实。请点「系统直读」现场复测。</string>
     <string name="ex_history">本次安装签过这份报告，内容在签名后未改动。它记录的是过去的结果，签名无法证明原始读数真实。</string>
+    <string name="recent">上次实时运行 · 本机验签通过</string>
+    <string name="recent_help">这是上一次脚本回传的历史读数，签名后内容未改。签名无法确认脚本本身是否可信。点「重新运行」获取新读数。</string>
+    <string name="again">重新运行</string>
+    <string name="recorded">检测时间 %1$s</string>
+    <string name="history_error">本次结果保存失败，仍可查看之前保存的记录。</string>
 </resources>
