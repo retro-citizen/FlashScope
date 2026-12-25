@@ -17,7 +17,7 @@ public class Main extends Activity {
     LinearLayout root;
     String report;
     private static final String LANGUAGE="language";
-    private static final String[] LANGS={"","zh","en"};
+    private static final String[] LANGS={"","zh","en","ko"};
 
     @Override protected void attachBaseContext(Context base){
         String code=base.getSharedPreferences("settings",MODE_PRIVATE).getString(LANGUAGE,"");
@@ -32,7 +32,7 @@ public class Main extends Activity {
     private void chooseLanguage(){
         SharedPreferences prefs=getSharedPreferences("settings",MODE_PRIVATE);
         int checked=Arrays.asList(LANGS).indexOf(prefs.getString(LANGUAGE,""));
-        String[] labels={getString(R.string.automatic),getString(R.string.chinese),"English"};
+        String[] labels={getString(R.string.automatic),getString(R.string.chinese),"English",getString(R.string.korean)};
         new AlertDialog.Builder(this).setTitle(R.string.language)
             .setSingleChoiceItems(labels,checked,(dialog,index)->{
                 dialog.dismiss();
