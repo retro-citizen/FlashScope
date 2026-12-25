@@ -10,6 +10,7 @@
     <string name="date_code">日期码 %1$s</string>
     <string name="wear">已消耗 %1$d–%2$d%%</string>
     <string name="chinese">简体中文</string>
+    <string name="korean">한국어</string>
     <string name="ok">知道了</string>
     <string name="guide_title">方案二  /  掌机独立运行</string>
     <string name="guide">1   导出两个 .sh 文件到内置存储的 Download。请先移走同名旧脚本，备份旧报告。\n\n2   用掌机自带的 Root 脚本功能运行 run_flash_probe.sh。请只运行自己刚导出的脚本。\n\n3   等待执行完成，回到本应用点「导入报告」，选择 Download/flash_probe_report.txt。\n\n应用不申请 Root。脚本会覆盖同名报告。</string>

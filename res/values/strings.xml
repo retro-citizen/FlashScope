@@ -10,6 +10,7 @@
     <string name="date_code">Date code %1$s</string>
     <string name="wear">%1$d–%2$d%% used</string>
     <string name="chinese">简体中文</string>
+    <string name="korean">한국어</string>
     <string name="ok">OK</string>
     <string name="guide_title">Run scripts on your handheld</string>
     <string name="guide">1   Back up your report and move any old scripts out of Download. Export both .sh files to internal storage → Download.\n\n2   Use the built-in root script tool to run run_flash_probe.sh. Only run the files you just exported.\n\n3   When finished, tap Import report and select Download/flash_probe_report.txt.\n\nFlashScope does not request root. The script replaces any existing report with that name.</string>
