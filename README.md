@@ -1,6 +1,6 @@
-# FlashScope · 闪存体检 v2.0
+# FlashScope · 闪存体检 v2.0.1
 
-[下载 v2.0 APK / Download v2.0 APK](https://github.com/retro-citizen/FlashScope/releases/download/v2.0/FlashScope-v2.0.apk) · [核查源码 / Review source](https://github.com/retro-citizen/FlashScope/tree/v2.0)
+[下载 v2.0.1 APK / Download v2.0.1 APK](https://github.com/retro-citizen/FlashScope/releases/download/v2.0.1/FlashScope-v2.0.1.apk) · [核查源码 / Review source](https://github.com/retro-citizen/FlashScope/tree/v2.0.1)
 
 TXT 报告可以修改。2.0 版新增实时核验，方便你当场查看掌机读数。**防君子不防小人。**
 
@@ -10,11 +10,15 @@ TXT reports can be edited. FlashScope 2.0 lets you check readings on the spot. *
 
 Tap **System read** first. If readings are missing, tap **Run live**. Within 3 minutes, use your handheld’s root tool to run the script shown, then return to the app. If you see a saved result, tap **Run again** for a fresh reading.
 
-## Language / 语言
+## Language / 语言 / 언어
 
-FlashScope follows your system language by default. Chinese locales use Simplified Chinese. All other locales use English. Open **More**, then tap **Language** or **语言 / EN** to choose **System default**, **简体中文**, or **English**. The app remembers your choice and keeps the current report open when you switch.
+**한국어 지원 추가** · 더보기 → 언어 → 한국어
 
-默认跟随系统。中文系统使用简体中文，其他系统使用英文。点「更多」中的「语言 / EN」或「Language」即可切换，应用会记住选择。
+新增韩语界面。在「更多 → 语言」选择 한국어，也可以跟随系统。感谢 @taekum1 在 [PR #2](https://github.com/retro-citizen/FlashScope/pull/2) 中贡献韩语翻译和语言切换功能！
+
+Korean is now available under More → Language. Special thanks to @taekum1 for the Korean translation and language picker update in PR #2.
+
+System default · 简体中文 · English · 한국어
 
 ## Quick start
 
